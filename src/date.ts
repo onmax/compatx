@@ -105,15 +105,10 @@ function normalizeDate(date: Date | string): Date {
   if (date instanceof Date) {
     return date;
   }
-  if (date === "latest") {
-    // Platforms compare compatibility dates with the current UTC date
-    const now = new Date();
-    return new Date(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
-  }
-  // `new Date("YYYY-MM-DD")` is UTC midnight, but `formatDate` reads the local date
-  const [, year, month, day] = date.match(/^(\d{4})-(\d{2})-(\d{2})$/) || [];
-  if (year) {
-    return new Date(+year, +month - 1, +day);
+  // "latest" and `YYYY-MM-DD` are UTC dates, but `formatDate` reads the local date
+  if (date === "latest" || /^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    const utc = date === "latest" ? new Date() : new Date(date);
+    return new Date(utc.getUTCFullYear(), utc.getUTCMonth(), utc.getUTCDate());
   }
   return new Date(date);
 }
